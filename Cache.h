@@ -9,19 +9,16 @@
 #include <stdexcept> //std::out of range
 #include <utility> // std::move
 #include <string>
+using namespace std;
 
 template<typename T>
 class Cache {
     struct Node {
-        /*string city;
+        string city;
         string country;
+        int population;
         Node* next;
-        Node(const T& value) : data(value), next(nullptr) {}
-        Node(T&& value) : data(std::move(value)), next(nullptr) {}*/
-        T data;
-        Node* next;
-        Node(const T& data) : data(data), next(nullptr) {}
-        Node(T&& value) : data(std::move(value)), next(nullptr) {}
+        Node(T&& value, T&& value2, int value3) : city(value), country(value2), population(value3), next(nullptr) {}
     };
     Node* front_;
     Node* rear_;
@@ -35,10 +32,13 @@ public:
     ~Cache();
 
     void push(const T& value);
-    void push(T&& value);
+    void push(T&& value, T&& value2, int value3);
+    void push(T&& value, T&& value2, T&& value3);
+    int find(T&& value, T&& value2);
     void pop();
-    T& front();
-    T& front() const;
+    void front();
+    void rear();
+    void showAll();
     size_t size() const;
     bool empty() const;
     void clear();
@@ -81,6 +81,46 @@ void Cache<T>::push(const T& value) {
 }
 
 template<typename T>
+void Cache<T>::push(T&& value, T&& value2, int value3) {
+  Node* newNode = new Node(std::move(value), std::move(value2), value3);
+  if (empty()) {
+    front_ = rear_ = newNode;
+  } else {
+    rear_->next = newNode;
+    rear_ = newNode;
+    }
+    ++size_;
+    if (size_ > 10) {
+        front_ = front_->next;
+        --size_;
+    }
+}
+
+template<typename T>
+void Cache<T>::push(T&& value, T&& value2, T&& value3) {
+    int cityPop = stoi(value3);
+    Node* newNode = new Node(std::move(value), std::move(value2), cityPop);
+    if (empty()) {
+        front_ = rear_ = newNode;
+    } else {
+        rear_->next = newNode;
+        rear_ = newNode;
+    }
+    ++size_;
+}
+
+template<typename T>
+int Cache<T>::find(T&& value, T&& value2) {
+    for (Node* temp = front_; temp != nullptr; temp = temp->next) {
+        if (temp->city == value && temp->country == value2) {
+            return temp->population;
+        }
+    }
+    //cout << "City not found, maybe check your spelling?" << endl;
+    return -1;
+}
+
+template<typename T>
 void Cache<T>::pop() {
     if (empty()) {
         throw std::out_of_range("Queue is empty, cannot pop!");
@@ -95,11 +135,29 @@ void Cache<T>::pop() {
 }
 
 template<typename T>
-T& Cache<T>::front() {
+void Cache<T>::front() {
     if (empty()) {
         throw std::out_of_range("Queue is empty, cannot front!");
     }
-    return front_->data;
+    cout << front_->city << " - " << front_->country << " - " << front_->population << endl << endl;
+}
+template<typename T>
+void Cache<T>::rear() {
+    if (empty()) {
+        throw std::out_of_range("Queue is empty, cannot rear!");
+    }
+    cout << rear_->city << " - " << rear_->country << " - " << rear_->population << endl << endl;
+}
+
+template<typename T>
+void Cache<T>::showAll() {
+    if (empty()) {
+        cout << "Cache is empty, cannot show anything!" << endl << endl;
+        return;
+    }
+    for (Node* temp = front_; temp != nullptr; temp = temp->next) {
+        cout << temp->city << " - " << temp->country << " - " << temp->population << endl;
+    }
 }
 
 template<typename T>
