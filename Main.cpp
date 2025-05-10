@@ -12,15 +12,19 @@ int choice = 1;
 string city;
 string countryCode;
 int population;
+string inClientFile;
 
 int main(){
   Cache<string> recent;
   int choice = 1;
-//Prompt the user for a city name and country code.
-//Display the population from either the cache (if present) or by reading from the CSV.
-//Repeat until the user chooses to exit the program.
-  string inClientFile = "world_cities.csv"; //Grabs the file from this folder
-  vector<vector<string>> cityComma = CSVReader::readCSV(inClientFile); //Reads the file contents
+  cout << "What form would you like to use for your recent cities list?" << endl << "1 - Least-Frequently Used" << endl <<
+    "2 - First-In, First-Out" << endl << "3 - Random Replacement" << endl;
+  cin >> choice;
+  if (choice != 1 && choice != 2 && choice != 3) {
+    cout << "If you're going to pick a random number, we'll use the random system." << endl;
+    choice = 3;
+  }
+  recent.typeDeclaration(choice);
 while (true) {
   cout << "What would you like to do?" << endl << "1 - Search for City" << endl << "2 - Check recently-searched cities" << endl <<
     "3 - Upload a CSV to the list" << endl << "4 - Add a city to the list" << endl
@@ -53,13 +57,21 @@ while (true) {
       recent.showAll();
       break;
     case 3:
-      cout << "Looking for CSV..." << endl;
+      /*cout << "Which CSV would you like to use?" << endl << "1 - world_cities.csv" << endl << "2 - Enter your own!" << endl;
+      cin >> choice;
+      if (choice == 1) {*/
+        inClientFile = "world_cities.csv"; //Grabs the file from this folder
+      /*} else {
+        cout << "Enter the file name EXACTLY: " << endl;
+        cin >> inClientFile;
+    }*/
       cout << "..." << endl;
+    vector<vector<string>> cityComma = CSVReader::readCSV(inClientFile); //Reads the file contents
       for (int i = 1; i < cityComma.size(); i++) {
         vector<string> cityInfo = cityComma[i];
-        //int cityPop(string cityInfo[2], size_t position = 0, int base = 10);
         cities.push(std::move(cityInfo[1]), std::move(cityInfo[0]), std::move(cityInfo[2]));
       }
+      choice = 3;
       break;
     case 4:
       cout << "Enter city name: ";
@@ -88,6 +100,7 @@ while (true) {
       cities.clear();
       cout << "Full City History Deleted!" << endl;
     }
+    choice = 6;
       break;
     case 7:
       cout << "Thank you for using the City!" << endl << endl;

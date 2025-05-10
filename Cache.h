@@ -9,6 +9,7 @@
 #include <stdexcept> //std::out of range
 #include <utility> // std::move
 #include <string>
+#include <random>
 using namespace std;
 
 template<typename T>
@@ -17,12 +18,14 @@ class Cache {
         string city;
         string country;
         int population;
+        int timesSearched;
         Node* next;
-        Node(T&& value, T&& value2, int value3) : city(value), country(value2), population(value3), next(nullptr) {}
+        Node(T&& value, T&& value2, int value3) : city(value), country(value2), population(value3), next(nullptr), timesSearched(1) {}
     };
     Node* front_;
     Node* rear_;
     size_t size_;
+    int type; //Number matches the int used to initially pick a type: 1-LFU, 2-FIFO, or 3-Random
 public:
     Cache() : front_(nullptr), rear_(nullptr), size_(0) {}
     Cache(const Cache&) = delete;
@@ -39,7 +42,9 @@ public:
     void front();
     void rear();
     void showAll();
+    void increaseSearch(T&& value, T&& value2);
     size_t size() const;
+    void typeDeclaration(int choice);
     bool empty() const;
     void clear();
 };
@@ -91,7 +96,80 @@ void Cache<T>::push(T&& value, T&& value2, int value3) {
     }
     ++size_;
     if (size_ > 10) {
-        front_ = front_->next;
+        Node* del;
+        Node* temp;
+        int high;
+        switch (type) {
+            case 1:
+                temp = front_;
+                high = 0;
+                for (int i = 0; i < size_; i++) {
+                    temp = temp->next;
+                    if (temp->timesSearched > high) {
+                        high = temp->timesSearched;
+                    }
+                }
+                for (temp = front_; temp != nullptr; temp = temp->next) {
+                    if (temp->timesSearched == high) {
+                        del = temp;
+                    }
+                }
+                front_ = temp;
+                if (del == front_) {
+                    temp = del->next;
+                    delete del;
+                    front_ = temp;
+                } else if (del == rear_) {
+                    while (temp->next != rear_) {
+                        temp = temp->next;
+                    }
+                    temp->next = nullptr;
+                    delete del;
+                    rear_ = temp;
+                } else {
+                    while (temp->next != del) {
+                        temp = temp->next;
+                    }
+                    temp->next = del->next;
+                    delete del;
+                }
+                break;
+            case 2:
+                temp = front_->next;
+                delete front_;
+                front_ = temp;
+                break;
+            case 3:
+                int random;
+                random = rand() % 10;
+                //randomly choose a variable
+                del = front_;
+                for (int i = 0; i < random; i++) {
+                    del = del->next;
+                }
+                temp = front_;
+                if (del == front_) {
+                    temp = del->next;
+                    delete del;
+                    front_ = temp;
+                } else if (del == rear_) {
+                    while (temp->next != rear_) {
+                        temp = temp->next;
+                    }
+                    temp->next = nullptr;
+                    delete del;
+                    rear_ = temp;
+                } else {
+                    while (temp->next != del) {
+                        temp = temp->next;
+                    }
+                    temp->next = del->next;
+                    delete del;
+                }
+                break;
+            default:
+                break;
+        }
         --size_;
     }
 }
@@ -161,6 +239,17 @@ void Cache<T>::showAll() {
 }
 
 template<typename T>
+void Cache<T>::increaseSearch(T&& value, T&& value2) {
+    for (Node* temp = front_; temp != nullptr; temp = temp->next) {
+        if (temp->city == value && temp->country == value2) {
+            temp->timesSearched++;
+            return;
+        }
+    }
+    cout << "City not found, this is bad :(" << endl;
+}
+
+template<typename T>
 bool Cache<T>::empty() const {
     return size_ == 0;
 }
@@ -168,6 +257,10 @@ bool Cache<T>::empty() const {
 template<typename T>
 size_t Cache<T>::size() const {
     return size_;
+}
+template<typename T>
+void Cache<T>::typeDeclaration(int choice) {
+    type = choice;
 }
 
 template<typename T>
